@@ -42,3 +42,25 @@ maintained by Data Engineering.
 - **Risk**: AP are busy building out the AI Gateway product, therefore their ability to provide support may be limited.
 - **Mitigation**: The integration should be relatively simple, relying on one primary component, the cross-account IAM role, therefore any issues with 
 the integration should be easier to troubleshoot.
+
+## Implementation guide
+
+These steps assume the app's repository already exists and the app is already running on Cloud Platform with an IRSA service account.
+The [Analytical Platform user guidance](https://user-guidance.analytical-platform.service.justice.gov.uk/apps/static-app.html)
+is the single source of truth for this process. If anything here differs from it, follow AP's guidance.
+
+1. **Give AP access to the repository.** Add the `analytics-hq` team as Admin on the app's GitHub repository.
+2. **Register the app with AP.** Raise a
+   [register an app](https://github.com/ministryofjustice/data-platform-support/issues/new?template=analytical-platform-register-app.yml)
+   issue and post it in #ask-analytical-platform for review. AP creates one role for the app, named `alpha_app_<repository name>`, shared by all environments.
+3. **Trust the app's IRSA role.** Once app registered with AP, on the webapp's page in Analytical Platform's Control Panel, tick **Access via Cloud Platform** and add each environment's IRSA role ARN, comma-separated.
+4. **Allow the assume-role call on Cloud Platform.** In `cloud-platform-environments`, add a policy to each of the app's namespaces allowing `sts:AssumeRole`
+   on the AP role, and attach it in the IRSA module's `role_policy_arns`. Ask for a review in #ask-cloud-platform.
+5. **Request database access.** Raise a PR in
+   [data-engineering-database-access](https://github.com/moj-analytical-services/data-engineering-database-access)
+   adding a `project_access` file and an entry in `scripts/db_app_policies.py` for the role, read-only, for the databases the app needs. Ask for a review in #ask-data-engineering.
+6. **Update the application layer.** Assume the AP role, query Athena in AP's region with the returned credentials, and refresh them before they expire (about an hour).
+   Write query results to the location allowed in `db_app_policies.py`.
+7. **Deploy and test.** Deploy to dev first and check the app returns data from AP, then repeat for prod.
+
+Note: If a step fails with `AccessDenied`, check steps 3, 4 and 5 in that order: each one is a separate permission, and all three are required.
