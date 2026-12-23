@@ -44,7 +44,7 @@ jobs:
         # DISABLE: COPYPASTE,SPELL # Uncomment to disable copy-paste and spell checks
         # You can override MegaLinter flavor used to have faster performances
         # More info at https://megalinter.io/latest/flavors/
-        uses: oxsecurity/megalinter/flavors/python@b04775007debce62f43f890bb7e03884c62777b2 # v7.12.0
+        uses: oxsecurity/megalinter/flavors/python@59e3ab393e7f0560d995dd50c5e06065a47ef2e4 # v7.12.0
         env:
           # All available variables are described in documentation
           # https://megalinter.io/latest/configuration/
