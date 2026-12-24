@@ -21,7 +21,7 @@ jobs:
           pip install pipenv
           pipenv install
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@7067e14cce816143cef8498d01876405ca59e3e9 # v4.0.2
+        uses: aws-actions/configure-aws-credentials@d862ab49705287480520a58d4b84bba8051c1a21 # v4.0.2
         with:
           role-to-assume: ${{secrets.AWS_COAT_GITHUB_ACTIONS_READONLY_ARN}}
           aws-region: eu-west-2
